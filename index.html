@@ -1,0 +1,2573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>P2PShare - 点对点高速文件传输</title>
+  <script src="./js/qrcode.min.js"></script>
+  <script src="./css/3.4.17.css"></script>
+  <link href="./css/font-awesome-4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: #f8fafc;
+      color: #1e293b;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #fff;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      position: sticky;
+      top: 0;
+      z-index: 99;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .page-container {
+      max-width: 700px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+      padding: 40px;
+      overflow: hidden;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 70px;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 700;
+      color: #2563eb;
+    }
+
+    .nav-links a {
+      margin-left: 24px;
+      text-decoration: none;
+      color: #475569;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      color: #2563eb;
+    }
+
+    .hero {
+      padding: 80px 0;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 42px;
+      margin-bottom: 16px;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: #64748b;
+      max-width: 650px;
+      margin: 0 auto 40px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 32px;
+      background: #2563eb;
+      color: #fff;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 16px;
+      transition: 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-receive {
+      background: #10b981;
+    }
+
+    .btn-receive:hover {
+      background: #059669;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+
+    .features {
+      padding: 60px 0;
+      background: #fff;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 30px;
+      margin-bottom: 50px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+    }
+
+    .feature {
+      padding: 30px;
+      background: #f8fafc;
+      border-radius: 12px;
+    }
+
+    .feature h3 {
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .feature p {
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    .howto {
+      padding: 60px 0;
+    }
+
+    .step {
+      max-width: 700px;
+      margin: 0 auto 30px;
+      padding: 20px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .step h3 {
+      margin-bottom: 8px;
+      color: #2563eb;
+    }
+
+    main {
+      flex: 1;
+    }
+
+    footer {
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 40px 0;
+      text-align: center;
+      margin-top: auto;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: #64748b;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 4px 0;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .back-btn:hover {
+      color: #1e293b;
+    }
+
+    /* ====== 发送界面样式 ====== */
+    .sender-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .sender-header-left h1 {
+      font-size: 28px;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .sender-header-left p {
+      color: #64748b;
+      font-size: 16px;
+    }
+
+    .status-badge {
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 600;
+      background: #eff6ff;
+      color: #2563eb;
+      white-space: nowrap;
+    }
+
+    .status-badge.online {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+
+    .status-badge.connected {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+
+    .status-badge.error {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .upload-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 50px 20px;
+      text-align: center;
+      transition: all 0.3s ease;
+      background: #fafcfc;
+      margin-bottom: 24px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .upload-box.hidden {
+      opacity: 0;
+      height: 0;
+      padding: 0;
+      margin-bottom: 0;
+      border-width: 0;
+    }
+
+    .upload-box.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .upload-box .icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      color: #94a3b8;
+    }
+
+    .upload-box .text {
+      font-size: 16px;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .upload-box .tip {
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    #sender-file-input {
+      display: none;
+    }
+
+    #sender-dir-input {
+      display: none;
+    }
+
+    .upload-folder-btn {
+      margin-top: 16px;
+      padding: 10px 24px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .upload-folder-btn:hover {
+      transform: scale(1.02);
+    }
+
+    .sender-file-list {
+      margin-bottom: 24px;
+    }
+
+    .sender-file-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .sender-file-item .name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sender-file-item .size {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .sender-file-item .delete-btn {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .sender-file-item .delete-btn:hover {
+      background: #fecaca;
+    }
+
+    .sender-progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 16px 0;
+    }
+
+    .sender-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #2563eb;
+      border-radius: 99px;
+      transition: width .2s;
+    }
+
+    .sender-code-box {
+      background: #f1f5f9;
+      padding: 16px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .sender-code-box .label {
+      color: #475569;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .sender-code-box .code {
+      flex: 1;
+      font-weight: 600;
+      color: #1e293b;
+      letter-spacing: 1px;
+      font-size: 24px;
+    }
+
+    .sender-code-box .copy {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .sender-code-box .copy.copied {
+      background: #059669;
+    }
+
+    .sender-action-row {
+      display: flex;
+      gap: 16px;
+    }
+
+    .sender-btn {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .sender-btn-primary {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .sender-btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .sender-btn-secondary {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .sender-btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0, 0, 0, 0.8);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      z-index: 10000;
+      animation: fadeInOut 2s ease;
+    }
+
+    @keyframes fadeInOut {
+      0% { opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* 分享面板渐变样式 */
+    .bg-gradient-emerald {
+      background: linear-gradient(to bottom right, #10b981, #14b8a6);
+    }
+
+    .text-gradient-emerald {
+      background: linear-gradient(to right, #059669, #0d9488);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sender-status {
+      text-align: center;
+      margin: 16px 0;
+      font-size: 15px;
+      color: #475569;
+    }
+
+    .sender-receivers {
+      margin: 16px 0;
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .sender-receivers.show {
+      display: block;
+    }
+
+    .sender-receiver-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .sender-receiver-item:last-child {
+      border-bottom: none;
+    }
+
+    .sender-receiver-ip {
+      font-size: 14px;
+      color: #475569;
+      font-family: monospace;
+    }
+
+    .sender-receiver-progress {
+      font-size: 14px;
+      color: #10b981;
+    }
+    
+    .color-red { color: #ef4444; }
+    .color-green { color: #10b981; }
+    .color-blue { color: #3b82f6; }
+
+    /* ====== 接收界面样式 ====== */
+    .receiver-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .receiver-header-left h1 {
+      font-size: 28px;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .receiver-header-left p {
+      color: #64748b;
+      font-size: 16px;
+    }
+
+    .receiver-code-input-group {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .receiver-code-input {
+      flex: 1;
+      padding: 14px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 16px;
+      text-align: center;
+      letter-spacing: 2px;
+      font-weight: 600;
+    }
+
+    .receiver-code-input:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+
+    .receive-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 50px 20px;
+      text-align: center;
+      background: #fafcfc;
+      margin-bottom: 24px;
+      transition: all 0.3s ease;
+      overflow: hidden;
+    }
+
+    .receive-box.hidden {
+      opacity: 0;
+      height: 0;
+      padding: 0;
+      margin-bottom: 0;
+      border-width: 0;
+    }
+
+    .receive-box .icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      color: #94a3b8;
+    }
+
+    .receive-box .text {
+      font-size: 16px;
+      color: #475569;
+    }
+
+    .receiver-file-list {
+      margin-bottom: 24px;
+    }
+
+    .receiver-file-item {
+      background: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .receiver-file-item-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .receiver-file-item .name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+
+    .receiver-file-item .size {
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .receiver-file-item-progress {
+      width: 100%;
+      height: 4px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .receiver-file-item-progress-fill {
+      height: 100%;
+      background: #10b981;
+      border-radius: 99px;
+      transition: width .2s;
+    }
+
+    .receiver-file-item-info {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .receiver-save-btn {
+      margin-top: 8px;
+      padding: 6px 16px;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
+      width: 100%;
+    }
+
+    .receiver-save-btn:hover {
+      background: #2563eb;
+    }
+
+    .receiver-save-all {
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .receiver-save-all-btn {
+      padding: 10px 32px;
+      background: linear-gradient(135deg, #3b82f6, #059669);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .receiver-save-all-btn:hover {
+      transform: scale(1.02);
+    }
+
+    .receiver-progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 16px 0;
+    }
+
+    .receiver-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #10b981;
+      border-radius: 99px;
+      transition: width .2s;
+    }
+
+    .receiver-action-row {
+      display: flex;
+      gap: 16px;
+    }
+
+    .receiver-btn {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .receiver-btn-primary {
+      background: #10b981;
+      color: #fff;
+    }
+
+    .receiver-btn-primary:hover {
+      background: #059669;
+    }
+
+    .receiver-btn-secondary {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .receiver-btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .receiver-status {
+      text-align: center;
+      margin: 16px 0;
+      font-size: 15px;
+      color: #475569;
+    }
+
+    .btn-hidden {
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+    }
+
+    .receiver-dir-btn {
+      margin-top: 12px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #10b981;
+      color: #fff;
+      transition: background .2s;
+    }
+
+    .receiver-dir-btn:hover {
+      background: #059669;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <div class="logo">P2PShare</div>
+        <div class="nav-links">
+          <a href="#home" onclick="showPage('page-home')">首页</a>
+          <a href="#features">功能</a>
+          <a href="#howto">使用教程</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+  <div id="page-home" class="page active">
+    <section class="hero" id="home">
+      <div class="container">
+        <h1>无需服务器，点对点极速文件传输</h1>
+        <p>P2PShare 基于 WebRTC 技术，实现设备间直连传输，文件不经过云端，支持扫码分享与多人同时接收。</p>
+        <div class="btn-group">
+          <button class="btn" onclick="showSender()">📤 发送文件</button>
+          <button class="btn btn-receive" onclick="showReceiver()">📥 接收文件</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <div class="container">
+        <h2 class="section-title">核心优势</h2>
+        <div class="feature-grid">
+          <div class="feature">
+            <h3>⚡ 高速直连</h3>
+            <p>设备之间直接建立连接，速度不受服务器带宽限制，局域网内几乎秒传。</p>
+          </div>
+          <div class="feature">
+            <h3>🔒 隐私安全</h3>
+            <p>文件不经过第三方服务器，数据端到端传输，不留痕迹，保护隐私。</p>
+          </div>
+          <div class="feature">
+            <h3>🌐 跨平台支持</h3>
+            <p>支持电脑、手机、平板，只要有浏览器即可使用，无需安装软件。</p>
+          </div>
+          <div class="feature">
+            <h3>📂 大文件传输</h3>
+            <p>支持图片、视频、压缩包、文件夹等，无大小限制，支持断点续传。</p>
+          </div>
+          <div class="feature">
+            <h3>📱 扫码即传</h3>
+            <p>生成取件码同时生成二维码，手机扫码即可接收，分享更便捷。</p>
+          </div>
+          <div class="feature">
+            <h3>👥 多人接收</h3>
+            <p>一个取件码支持多人同时接收，无需重复上传，轻松一对多分发。</p>
+          </div>
+          <div class="feature">
+            <h3>🔑 简单易用</h3>
+            <p>选择文件 → 获取分享码 → 对方输入 → 开始接收，三步完成传输。</p>
+          </div>
+          <div class="feature">
+            <h3>🆓 完全免费</h3>
+            <p>永久免费使用，无广告、无会员、无速度限制，纯粹的点对点传输。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="howto" id="howto">
+      <div class="container">
+        <h2 class="section-title">使用教程</h2>
+        <div class="step">
+          <h3>第一步：发送方选择文件</h3>
+          <p>点击【发送文件】，选择文件或文件夹，系统自动生成6位取件码和二维码。</p>
+        </div>
+        <div class="step">
+          <h3>第二步：分享取件码或二维码</h3>
+          <p>将取件码发送给接收方，或让对方扫描二维码自动打开接收页面。</p>
+        </div>
+        <div class="step">
+          <h3>第三步：接收方输入码接收</h3>
+          <p>接收方输入取件码并选择保存目录，即可开始接收，实时查看进度。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ====== 发送界面 ====== -->
+  <div id="page-sender" class="page">
+    <div class="page-container">
+      <button class="back-btn" onclick="goHome()">← 返回首页</button>
+
+      <div class="sender-header">
+        <div class="sender-header-left">
+          <h1>📤 P2P 发送文件</h1>
+          <p>文件直连传输，不上传服务器，安全又快速</p>
+        </div>
+        <div class="status-badge" id="senderConnStatus">等待连接</div>
+      </div>
+
+      <div class="upload-box" id="senderDropArea">
+        <div class="icon">📁</div>
+        <div class="text">点击选择 或 拖拽文件到此处</div>
+        <div class="tip">支持任意格式和文件夹，局域网速度更快</div>
+        <input type="file" id="sender-file-input" multiple>
+        <input type="file" id="sender-dir-input" webkitdirectory directory multiple>
+        <button class="upload-folder-btn" onclick="$('sender-dir-input').click()">📂 选择文件夹</button>
+      </div>
+
+      <div class="sender-file-list" id="sender-file-list"></div>
+      <div class="sender-status" id="sender-status">请选择文件以生成取件码</div>
+      <div class="sender-receivers" id="sender-receivers"></div>
+
+      <div class="sender-progress-bar">
+        <div class="sender-progress-fill" id="sender-progress"></div>
+      </div>
+
+      <div class="sender-share-panel" id="sender-share-panel" style="display: none;">
+        <div class="border-t border-slate-200 pt-6">
+          <div class="flex items-center justify-between mb-4 sm:mb-6">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 bg-gradient-emerald rounded-xl flex items-center justify-center">
+                <i class="fa fa-file text-white text-lg"></i>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold text-slate-800">取件码生成成功！</h3>
+                <p class="text-sm text-slate-600">分享以下信息给接收方</p>
+              </div>
+            </div>
+            <button class="h-10 px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-medium shadow transition-all" onclick="resetSender()">重新选择</button>
+          </div>
+          <div class="flex flex-col lg:flex-row lg:items-start gap-4 sm:gap-6 lg:gap-8 mb-6 sm:mb-8">
+            <div class="flex-1">
+              <label class="block text-sm font-medium text-slate-700 mb-3">取件码</label>
+              <div class="flex flex-col items-center rounded-xl border border-slate-200 p-4 sm:p-6 h-32 sm:h-40 justify-center bg-slate-50">
+                <div class="text-xl sm:text-2xl font-bold font-mono text-gradient-emerald tracking-wider" id="sender-pickup-code">------</div>
+              </div>
+              <button class="w-full h-10 px-4 py-2.5 mt-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-medium shadow transition-all" onclick="copyPickupCode()">复制取件码</button>
+            </div>
+            <div class="hidden lg:block w-px bg-slate-200 h-64 mt-6"></div>
+            <div class="flex-1">
+              <label class="block text-sm font-medium text-slate-700 mb-3">扫码传输</label>
+              <div class="flex flex-col items-center rounded-xl border border-slate-200 p-4 sm:p-6 h-32 sm:h-40 justify-center bg-slate-50">
+                <div id="sender-qrcode" class="rounded-lg"></div>
+              </div>
+              <div class="w-full px-4 py-2.5 mt-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium shadow transition-all text-center cursor-pointer">使用手机扫码快速访问</div>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div class="flex gap-3">
+              <div class="flex-1 rounded-lg p-3 bg-slate-50 border border-slate-200">
+                <div class="text-sm text-slate-700 break-all font-mono leading-relaxed" id="sender-share-link">https://...</div>
+              </div>
+              <button class="h-10 px-4 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium shadow transition-all shrink-0" onclick="copyShareLink()">复制链接</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sender-action-row">
+        <button class="sender-btn sender-btn-secondary" onclick="resetSender()">重新选择</button>
+        <button class="sender-btn sender-btn-primary" id="sender-generate-btn">生成取件码</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 接收界面 ====== -->
+  <div id="page-receiver" class="page">
+    <div class="page-container">
+      <button class="back-btn" onclick="goHome()">← 返回首页</button>
+
+      <div class="receiver-header">
+        <div class="receiver-header-left">
+          <h1>📥 P2P 接收文件</h1>
+          <p>输入取件码，直连接收文件</p>
+        </div>
+        <div class="status-badge" id="receiverConnStatus">等待输入</div>
+      </div>
+
+      <div class="receive-box" id="receiver-box">
+        <div class="icon">📂</div>
+        <div class="text" id="receiver-receive-tip">点击选择保存目录</div>
+        <button class="receiver-dir-btn" id="receiver-dir-btn">选择目录</button>
+        <input type="file" id="receiver-dir-input" webkitdirectory style="display: none;">
+      </div>
+
+      <div class="receiver-code-input-group">
+        <input type="text" class="receiver-code-input" id="receiver-pickup-code" placeholder="请输入6位取件码" maxlength="6">
+      </div>
+
+      <div class="receiver-file-list" id="receiver-file-list"></div>
+      <div class="receiver-status" id="receiver-status">请输入取件码并连接</div>
+
+      <div class="receiver-progress-bar">
+        <div class="receiver-progress-fill" id="receiver-progress"></div>
+      </div>
+
+      <div class="receiver-action-row">
+        <button class="receiver-btn receiver-btn-secondary" onclick="resetReceiver()">重置</button>
+        <button class="receiver-btn receiver-btn-primary" id="receiver-connect-btn">连接并接收</button>
+      </div>
+    </div>
+  </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>P2PShare © 2026 基于 WebRTC 点对点文件传输 | 保护你的文件隐私</p>
+    </div>
+  </footer>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let currentMode = 'public';
+    let useStun = true;
+
+    const $ = id => document.getElementById(id);
+
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      $(id).classList.add('active');
+    }
+
+    function goHome() { showPage('page-home'); resetSender(); resetReceiver(); }
+
+    // 页面加载时检查URL参数，自动进入接收页面
+    function checkUrlParams() {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const code = params.get('code');
+      if (code && code.length === 6) {
+        showReceiver();
+      }
+    }
+
+    function showSender() {
+      showPage('page-sender');
+      initSender();
+    }
+
+    function showReceiver() {
+      showPage('page-receiver');
+      initReceiver();
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      else if (bytes < 1073741824) return (bytes / 1048576).toFixed(2) + ' MB';
+      else return (bytes / 1073741824).toFixed(2) + ' GB';
+    }
+
+    function saveProgress(key, offset) { try { localStorage.setItem('resume_'+key, offset); } catch(e) {} }
+    function getProgress(key) { try { return parseInt(localStorage.getItem('resume_'+key)) || 0; } catch(e) { return 0; } }
+    function clearProgress(key) { try { localStorage.removeItem('resume_'+key); } catch(e) {} }
+
+    // 判断IP是否为内网IP
+    function isPrivateIP(ip) {
+      if (!ip) return false;
+      // 10.0.0.0 ~ 10.255.255.255
+      if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(ip)) return true;
+      // 172.16.0.0 ~ 172.31.255.255
+      if (/^172\.(1[6-9]|2[0-9]|3[0-1])\.\d{1,3}\.\d{1,3}$/.test(ip)) return true;
+      // 192.168.0.0 ~ 192.168.255.255
+      if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(ip)) return true;
+      // 127.0.0.1
+      if (/^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(ip)) return true;
+      // IPv6链路本地地址（fe80开头，仅同局域网）
+      if (/^fe80:/i.test(ip)) return true;
+      // IPv6回环地址
+      if (/^::1/.test(ip)) return true;
+      // IPv6 ULA地址（fd开头，标准内网IPv6）
+      if (/^fd/i.test(ip)) return true;
+      return false;
+    }
+
+    function checkNetworkMode(pc, sendTag, recvTag) {
+      if (!pc) return;
+      let attempts = 0;
+      const maxAttempts = 8;
+      function doCheck() {
+        attempts++;
+        pc.getStats().then(stats => {
+          let isLan = false;
+          let found = false;
+          let localIP = '', remoteIP = '';
+          
+          // 调试日志：打印所有stats信息
+          stats.forEach(report => {
+            if (report.type === 'candidate-pair') {
+              console.log('Candidate-pair:', report.state, report.localCandidateId, report.remoteCandidateId);
+            }
+            if (report.type === 'local-candidate') {
+              console.log('Local-candidate:', report.ip, report.address, report.candidate ? report.candidate.substring(0, 100) : '');
+            }
+            if (report.type === 'remote-candidate') {
+              console.log('Remote-candidate:', report.ip, report.address, report.candidate ? report.candidate.substring(0, 100) : '');
+            }
+          });
+          
+          stats.forEach(report => {
+            if (report.type === 'candidate-pair') {
+              // 检查多种可能的连接状态
+              if (report.state === 'succeeded' || report.state === 'connected' || report.state === 'checking') {
+                found = true;
+                const localId = report.localCandidateId;
+                const remoteId = report.remoteCandidateId;
+                stats.forEach(r => {
+                  if (r.type === 'local-candidate' && r.id === localId) {
+                    // 多种方式提取IP
+                    if (r.ip) localIP = r.ip;
+                    else if (r.address) localIP = r.address;
+                    else if (r.candidate) {
+                      // 从 candidate 字符串中提取：格式类似 "candidate:1 1 UDP 2122252543 192.168.0.2 50000 typ host"
+                      const match = r.candidate.match(/ (\d+\.\d+\.\d+\.\d+) /);
+                      if (match) localIP = match[1];
+                    }
+                  }
+                  if (r.type === 'remote-candidate' && r.id === remoteId) {
+                    // 多种方式提取IP
+                    if (r.ip) remoteIP = r.ip;
+                    else if (r.address) remoteIP = r.address;
+                    else if (r.candidate) {
+                      const match = r.candidate.match(/ (\d+\.\d+\.\d+\.\d+) /);
+                      if (match) remoteIP = match[1];
+                    }
+                  }
+                });
+                console.log('Detected IPs:', localIP, remoteIP);
+                // IPv6支持
+                const isPrivate = ip => {
+                  if (!ip) return false;
+                  // IPv4私有地址
+                  if (/^(10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|192\.168\.|127\.)/.test(ip)) return true;
+                  // IPv6本地地址
+                  if (/^fe80:/i.test(ip) || /^::1/.test(ip)) return true;
+                  return false;
+                };
+                // 只有当两个IP都是私有的才认为是内网
+                isLan = isPrivate(localIP) && isPrivate(remoteIP);
+                console.log('Network mode:', isLan ? 'LAN' : 'WAN');
+              }
+            }
+          });
+          
+          // 如果没有找到有效IP对，尝试从其他report类型获取
+          if (!found) {
+            stats.forEach(report => {
+              if (report.ip && !localIP) localIP = report.ip;
+              if (report.address && !localIP) localIP = report.address;
+            });
+          }
+          
+          if (!found && attempts < maxAttempts) { 
+            console.log('Network check attempt', attempts, 'not found, retrying...');
+            setTimeout(doCheck, 2000); 
+            return; 
+          }
+          const tag = isLan ? '内网传输 🏠' : '外网传输 🌍';
+          const cls = isLan ? 'online' : 'error';
+          // 只更新存在的标签
+          if (sendTag && sendTag.textContent) { 
+            sendTag.textContent = tag; 
+            sendTag.className = 'status-badge ' + cls; 
+          }
+          if (recvTag && recvTag.textContent) { 
+            recvTag.textContent = tag; 
+            recvTag.className = 'status-badge ' + cls; 
+          }
+        }).catch(err => { 
+          console.error('Network check error:', err);
+          if (attempts < maxAttempts) setTimeout(doCheck, 2000); 
+        });
+      }
+      doCheck();
+    }
+
+    // ====== 发送方逻辑 ======
+    let senderFiles = [];
+    let senderTotalBytes = 0;
+    let senderSentBytes = 0;
+    let senderCurrentFileIndex = 0;
+    let senderFileOffset = 0;
+    let senderIsSending = false;
+    let senderConnections = []; // 支持多个接收方连接
+    let senderTimer = null;
+    let senderLastSampleTime = 0;
+    let senderLastSampleBytes = 0;
+    let senderSpeed = 0;
+    let senderCode = '';
+    let senderCompleted = false;
+    let senderReceiverCount = 0;
+    let senderReceiverInfo = []; // 存储接收方IP和进度信息
+
+    function updateSenderReceiverList() {
+      senderReceivers.innerHTML = '';
+      senderReceiverInfo.forEach((info, index) => {
+        const percent = Math.round(info.progress);
+        const networkText = info.isLan ? '内网' : '外网';
+        
+        // 判断显示的状态文本和颜色
+        let statusText = '';
+        let statusColor = '';
+        
+        if (info.status === 'disconnected') {
+          statusText = `${networkText} 断开`;
+          statusColor = 'color-red';
+        } else if (info.status === 'completed') {
+          statusText = `${networkText} 完成`;
+          statusColor = 'color-green';
+        } else {
+          // 接收中：显示内网/外网 + 进度
+          statusText = `${networkText} ${percent}%`;
+          statusColor = info.isLan ? 'color-blue' : 'color-green';
+        }
+        
+        senderReceivers.innerHTML += `
+          <div class="sender-receiver-item">
+            <span class="sender-receiver-ip">${info.ip}</span>
+            <span class="sender-receiver-progress ${statusColor}">${statusText}</span>
+          </div>
+        `;
+      });
+    }
+
+    const senderDropArea = $('senderDropArea');
+    const senderFileInput = $('sender-file-input');
+    const senderDirInput = $('sender-dir-input');
+    const senderFileList = $('sender-file-list');
+    const senderStatus = $('sender-status');
+    const senderProgress = $('sender-progress');
+    const senderCopyBtn = $('sender-copy-btn');
+    const senderPickupCode = $('sender-pickup-code');
+    const senderGenerateBtn = $('sender-generate-btn');
+    const senderConnStatus = $('senderConnStatus');
+    const senderReceivers = $('sender-receivers');
+
+    function initSender() {
+      resetSender();
+
+      senderDropArea.addEventListener('click', (e) => {
+        // 如果点击的是文件夹按钮，不触发文件选择
+        if (e.target.classList.contains('upload-folder-btn')) return;
+        senderFileInput.click();
+      });
+
+      senderFileInput.addEventListener('change', (e) => {
+        showSenderFiles(e.target.files);
+      });
+
+      // 文件夹选择处理
+      senderDirInput.addEventListener('change', (e) => {
+        showSenderFiles(e.target.files);
+      });
+
+      senderDropArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        senderDropArea.classList.add('active');
+      });
+      senderDropArea.addEventListener('dragleave', () => {
+        senderDropArea.classList.remove('active');
+      });
+      senderDropArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        senderDropArea.classList.remove('active');
+        showSenderFiles(e.dataTransfer.files);
+      });
+
+      senderGenerateBtn.addEventListener('click', () => {
+        if (senderFileList.children.length === 0) {
+          senderStatus.textContent = '请先选择文件';
+          return;
+        }
+        if (!socket.connected) { alert('未连接到服务器，请刷新'); return; }
+        senderTotalBytes = senderFiles.reduce((sum, f) => sum + f.size, 0);
+        socket.emit('sender:create', { name: 'batch', size: senderTotalBytes });
+      });
+
+      senderCopyBtn.addEventListener('click', () => {
+        const code = senderPickupCode.textContent.trim();
+        if (code === '------') return;
+        navigator.clipboard.writeText(code);
+        senderCopyBtn.textContent = '已复制';
+        senderCopyBtn.classList.add('copied');
+        setTimeout(() => {
+          senderCopyBtn.textContent = '复制';
+          senderCopyBtn.classList.remove('copied');
+        }, 1500);
+      });
+    }
+
+    function showSenderFiles(files) {
+      if (files.length === 0) return;
+      for (let f of files) {
+        senderFiles.push(f);
+        const item = document.createElement('div');
+        item.className = 'sender-file-item';
+        item.dataset.index = senderFiles.length - 1;
+        item.innerHTML = `
+          <div class="name">${f.name}</div>
+          <div class="size">${formatSize(f.size)}</div>
+          <button class="delete-btn" onclick="removeSenderFile(${senderFiles.length - 1})">删除</button>
+        `;
+        senderFileList.appendChild(item);
+      }
+      senderStatus.textContent = `已选择 ${senderFiles.length} 个文件，可生成取件码`;
+      senderGenerateBtn.disabled = false;
+    }
+
+    function removeSenderFile(index) {
+      senderFiles.splice(index, 1);
+      senderFileList.innerHTML = '';
+      for (let i = 0; i < senderFiles.length; i++) {
+        const f = senderFiles[i];
+        const item = document.createElement('div');
+        item.className = 'sender-file-item';
+        item.dataset.index = i;
+        item.innerHTML = `
+          <div class="name">${f.name}</div>
+          <div class="size">${formatSize(f.size)}</div>
+          <button class="delete-btn" onclick="removeSenderFile(${i})">删除</button>
+        `;
+        senderFileList.appendChild(item);
+      }
+      if (senderFiles.length === 0) {
+        senderStatus.textContent = '请选择文件以生成取件码';
+        senderGenerateBtn.disabled = true;
+      } else {
+        senderStatus.textContent = `已选择 ${senderFiles.length} 个文件，可生成取件码`;
+      }
+    }
+
+    // 复制取件码
+    function copyPickupCode() {
+      const code = $('sender-pickup-code').textContent;
+      if (!code || code === '------') return;
+      navigator.clipboard.writeText(code).then(() => {
+        showToast('取件码已复制');
+      }).catch(() => {
+        showToast('复制失败');
+      });
+    }
+
+    // 复制分享链接
+    function copyShareLink() {
+      const link = $('sender-share-link').textContent;
+      if (!link || link === 'https://...') return;
+      navigator.clipboard.writeText(link).then(() => {
+        showToast('链接已复制');
+      }).catch(() => {
+        showToast('复制失败');
+      });
+    }
+
+    // 显示提示
+    function showToast(msg) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = msg;
+      document.body.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, 2000);
+    }
+
+    function resetSender() {
+      // 如果有取件码，通知服务器清除会话
+      if (senderCode && socket.connected) {
+        socket.emit('sender:reset', senderCode);
+      }
+      senderCode = '';
+      
+      senderFiles = [];
+      senderTotalBytes = 0;
+      senderSentBytes = 0;
+      senderCurrentFileIndex = 0;
+      senderFileOffset = 0;
+      senderIsSending = false;
+      senderCompleted = false;
+      senderReceiverCount = 0;
+      if (senderTimer) clearInterval(senderTimer);
+      // 关闭所有连接
+      senderConnections.forEach(conn => {
+        if (conn.dc) { try { conn.dc.close(); } catch(e) {} }
+        if (conn.pc) { try { conn.pc.close(); } catch(e) {} }
+      });
+      senderConnections = [];
+      senderReceiverInfo = [];
+      senderFileList.innerHTML = '';
+      senderReceivers.innerHTML = '';
+      senderReceivers.classList.remove('show');
+      senderProgress.style.width = '0%';
+      senderPickupCode.textContent = '------';
+      senderStatus.textContent = '请选择文件以生成取件码';
+      senderFileInput.value = '';
+      senderConnStatus.textContent = '等待连接';
+      senderConnStatus.className = 'status-badge';
+      senderGenerateBtn.disabled = false;
+      // 隐藏分享面板
+      $('sender-share-panel').style.display = 'none';
+      // 显示上传区域和生成取件码按钮（带动画）
+      senderDropArea.classList.remove('hidden');
+      senderGenerateBtn.classList.remove('btn-hidden');
+      senderDropArea.style.display = 'block';
+      senderGenerateBtn.style.display = '';
+      // 恢复底部操作栏显示
+      document.querySelector('.sender-action-row').style.display = '';
+      // 显示文件列表中的删除按钮
+      document.querySelectorAll('.sender-file-item .delete-btn').forEach(btn => {
+        btn.style.display = '';
+      });
+    }
+
+    socket.on('code:created', code => {
+      senderCode = code;
+      senderPickupCode.textContent = code;
+      senderStatus.textContent = '取件码已生成，发送给对方即可接收';
+      senderProgress.style.width = '0%';
+      senderConnStatus.textContent = '就绪';
+      senderConnStatus.classList.add('online');
+      senderGenerateBtn.disabled = true;
+      // 隐藏上传区域和生成取件码按钮（带动画）
+      senderDropArea.classList.add('hidden');
+      senderGenerateBtn.classList.add('btn-hidden');
+      setTimeout(() => {
+        senderDropArea.style.display = 'none';
+        senderGenerateBtn.style.display = 'none';
+        // 隐藏底部操作栏（重新选择按钮已移到分享面板）
+        document.querySelector('.sender-action-row').style.display = 'none';
+      }, 300);
+      // 隐藏文件列表中的删除按钮
+      document.querySelectorAll('.sender-file-item .delete-btn').forEach(btn => {
+        btn.style.display = 'none';
+      });
+      // 显示分享面板，生成QR码和分享链接
+      const shareUrl = `${location.origin}${location.pathname}#code=${code}`;
+      $('sender-share-link').textContent = shareUrl;
+      $('sender-share-panel').style.display = 'block';
+      // 生成QR码
+      const qrContainer = $('sender-qrcode');
+      qrContainer.innerHTML = '';
+      new QRCode(qrContainer, {
+        text: shareUrl,
+        width: 120,
+        height: 120,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+      // 不再立即创建PeerConnection，等待接收方加入后再创建
+    });
+
+    // 监听新接收方加入
+    socket.on('receiver:new', ({ receiverId, count }) => {
+      senderReceiverCount = count;
+      senderStatus.textContent = `取件码已生成，当前 ${count} 个接收方连接`;
+      senderConnStatus.textContent = `${count} 人连接`;
+      // 为新接收方创建新的 PeerConnection，传入目标接收方ID
+      createSenderPeer(senderCode, receiverId);
+    });
+
+    // 监听接收方离开
+    socket.on('receiver:left', ({ count, receiverId }) => {
+      senderReceiverCount = count;
+      if (receiverId) {
+        // 关闭并移除对应接收方的连接
+        const connIndex = senderConnections.findIndex(c => c.targetId === receiverId);
+        if (connIndex !== -1) {
+          const conn = senderConnections[connIndex];
+          if (conn.dc) { try { conn.dc.close(); } catch(e) {} }
+          if (conn.pc) { try { conn.pc.close(); } catch(e) {} }
+          senderConnections.splice(connIndex, 1);
+        }
+        // 保留历史记录，已完成的不改变状态，未完成的标记为断开（不删除）
+        const infoIndex = senderReceiverInfo.findIndex(i => i.targetId === receiverId || i.dc?.targetId === receiverId);
+        if (infoIndex !== -1) {
+          // 已完成的接收方保持完成状态，不改为断开
+          if (senderReceiverInfo[infoIndex].status !== 'completed') {
+            senderReceiverInfo[infoIndex].status = 'disconnected';
+            updateSenderReceiverList();
+          }
+        }
+      }
+      if (count === 0) {
+        senderStatus.textContent = '取件码已生成，等待接收方连接';
+        senderConnStatus.textContent = '就绪';
+      } else {
+        senderStatus.textContent = `当前 ${count} 个接收方连接`;
+        senderConnStatus.textContent = `${count} 人连接`;
+      }
+    });
+
+    // 发送端全局信号处理函数，路由信号到正确的 PeerConnection
+    socket.on('signal', ({ code: sigCode, type, data, targetId }) => {
+      if (sigCode !== senderCode) return;
+      if (type === 'answer') {
+        // 根据 targetId 找到对应的 PeerConnection
+        const conn = senderConnections.find(c => c.targetId === targetId);
+        if (conn) {
+          conn.pc.setRemoteDescription(new RTCSessionDescription(data))
+            .catch(err => console.error('设置answer失败:', err));
+        }
+      } else if (type === 'candidate') {
+        // 根据 targetId 找到对应的 PeerConnection
+        const conn = senderConnections.find(c => c.targetId === targetId);
+        if (conn && conn.pc.iceConnectionState !== 'closed' && conn.pc.iceConnectionState !== 'failed') {
+          conn.pc.addIceCandidate(new RTCIceCandidate(data))
+            .catch(err => console.error('添加candidate失败:', err));
+        }
+      }
+    });
+
+    function createSenderPeer(code, targetId) {
+      // 清理已有同targetId的连接（保留历史记录）
+      const existingIndex = senderConnections.findIndex(c => c.targetId === targetId);
+      if (existingIndex !== -1) {
+        const existing = senderConnections[existingIndex];
+        if (existing.dc) { try { existing.dc.close(); } catch(e) {} }
+        if (existing.pc) { try { existing.pc.close(); } catch(e) {} }
+        senderConnections.splice(existingIndex, 1);
+      }
+      // 保留历史记录，标记为已断开，新连接会创建新条目
+      const infoIndex = senderReceiverInfo.findIndex(i => i.targetId === targetId && i.status === 'receiving');
+      if (infoIndex !== -1) {
+        senderReceiverInfo[infoIndex].status = 'disconnected';
+        updateSenderReceiverList();
+      }
+      const iceServers = useStun ? [{ urls: 'stun:stun.l.google.com:19302' }] : [];
+      const pc = new RTCPeerConnection({ iceServers });
+      const dc = pc.createDataChannel('file', { ordered: true });
+      dc.binaryType = 'arraybuffer';
+      dc.bufferedAmountLowThreshold = 8 * 1024 * 1024;
+      // 保存目标接收方ID，用于信令路由
+      pc.targetId = targetId;
+      dc.targetId = targetId;
+
+      dc.onopen = () => {
+        senderStatus.textContent = `接收方已连接 (${senderReceiverCount}人)，开始传输...`;
+        senderConnStatus.textContent = '传输中';
+        senderReceivers.classList.add('show');
+        // 获取远程IP地址（延迟1秒确保ICE连接已建立）
+        setTimeout(() => {
+          pc.getStats().then(stats => {
+            let found = false;
+            let remoteIP = '未知';
+            stats.forEach(report => {
+              // 检查所有可能的连接状态
+              if (report.type === 'candidate-pair' && 
+                  (report.state === 'succeeded' || report.state === 'connected' || report.state === 'checking')) {
+                const remoteId = report.remoteCandidateId;
+                stats.forEach(r => {
+                  if (r.type === 'remote-candidate' && r.id === remoteId) {
+                    // 尝试多种方式获取IP
+                    if (r.ip) remoteIP = r.ip;
+                    else if (r.address) remoteIP = r.address;
+                    else if (r.candidate) {
+                      const parts = r.candidate.split(' ');
+                      if (parts.length >= 5) remoteIP = parts[4];
+                    }
+                    found = true;
+                  }
+                });
+              }
+            });
+            // 如果没有找到IP，尝试从其他report类型获取
+            if (!found) {
+              stats.forEach(report => {
+                if (report.ip) { remoteIP = report.ip; found = true; }
+                else if (report.address) { remoteIP = report.address; found = true; }
+              });
+            }
+            // 无论如何都添加接收方信息（确保列表显示）
+            if (!senderReceiverInfo.find(i => i.dc === dc)) {
+              // 判断是否为内网IP
+              const isLan = isPrivateIP(remoteIP);
+              senderReceiverInfo.push({
+                ip: remoteIP,
+                progress: 0,
+                status: 'receiving',
+                isLan: isLan, // 内网/外网标志
+                dc: dc,
+                targetId: targetId
+              });
+              updateSenderReceiverList();
+              
+              // 发送IP和内网/外网状态给接收端
+              dc.send(JSON.stringify({ 
+                type: 'peer_info', 
+                ip: remoteIP, 
+                isLan: isLan 
+              }));
+            }
+          }).catch(() => {
+            // 如果getStats失败，添加一个默认IP的接收方
+            if (!senderReceiverInfo.find(i => i.dc === dc)) {
+              senderReceiverInfo.push({
+                ip: '127.0.0.1',
+                progress: 0,
+                status: 'receiving',
+                isLan: true, // 默认认为是内网
+                dc: dc,
+                targetId: targetId
+              });
+              updateSenderReceiverList();
+            }
+          });
+        }, 1000);
+        // 为每个连接独立发送文件
+        sendBatchToReceiver(dc);
+      };
+
+      dc.onclose = () => {
+        if (!senderCompleted) senderStatus.textContent = `传输中断 (${senderReceiverCount}人)`;
+        // 设置对应接收方为断开状态（已完成的保持完成状态）
+        const info = senderReceiverInfo.find(i => i.dc === dc);
+        if (info) {
+          // 已完成的接收方保持完成状态，不改为断开
+          if (info.status !== 'completed') {
+            info.status = 'disconnected';
+            updateSenderReceiverList();
+          }
+        }
+      };
+
+      dc.onerror = err => console.error('DC error', err);
+
+      dc.onmessage = e => {
+        if (typeof e.data === 'string') {
+          try {
+            const msg = JSON.parse(e.data);
+            if (msg.type === 'progress') {
+              // 更新接收方进度
+              const info = senderReceiverInfo.find(i => i.dc === dc);
+              if (info) {
+                info.progress = msg.percent;
+                updateSenderReceiverList();
+              }
+            } else if (msg.type === 'resume') {
+              dc.fileOffset = msg.offset || 0;
+            } else if (msg.type === 'done') {
+              // 接收端完成接收
+              const info = senderReceiverInfo.find(i => i.dc === dc);
+              if (info) {
+                info.progress = 100;
+                info.status = 'completed';
+                updateSenderReceiverList();
+              }
+            }
+          } catch(err) {}
+        }
+      };
+
+      pc.onicecandidate = e => { 
+        if (e.candidate) socket.emit('signal', { code, type: 'candidate', data: e.candidate, targetId: pc.targetId }); 
+      };
+
+      pc.oniceconnectionstatechange = () => {
+        if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') {
+          checkNetworkMode(pc, senderConnStatus, null);
+        }
+      };
+
+      // 保存连接，由全局信号处理函数路由
+      const conn = { pc, dc, targetId };
+      senderConnections.push(conn);
+
+      pc.createOffer()
+        .then(offer => pc.setLocalDescription(offer))
+        .then(() => {
+          console.log('发送方发送offer，目标接收方:', pc.targetId);
+          socket.emit('signal', { code, type: 'offer', data: pc.localDescription, targetId: pc.targetId });
+        })
+        .catch(console.error);
+    }
+
+    async function sendBatchToReceiver(dc) {
+      const meta = JSON.stringify({
+        type: 'batch',
+        files: senderFiles.map(f => ({ name: f.name, size: f.size })),
+        totalSize: senderTotalBytes
+      });
+      dc.send(meta);
+      
+      // 等待接收端确认收到batch
+      await new Promise(resolve => {
+        const handler = e => {
+          if (typeof e.data === 'string') {
+            try {
+              const msg = JSON.parse(e.data);
+              if (msg.type === 'batch_ack') {
+                dc.removeEventListener('message', handler);
+                console.log('接收端确认收到batch');
+                resolve();
+              }
+            } catch(err) {}
+          }
+        };
+        dc.addEventListener('message', handler);
+        // 10秒超时
+        setTimeout(() => {
+          dc.removeEventListener('message', handler);
+          console.warn('batch确认超时，继续发送文件');
+          resolve();
+        }, 10000);
+      });
+
+      for (let i = 0; i < senderFiles.length; i++) {
+        const file = senderFiles[i];
+        const header = JSON.stringify({ type: 'file', name: file.name, size: file.size, index: i });
+        dc.send(header);
+        // 等待接收端确认文件准备好，同时处理 resume 消息
+        await new Promise(resolve => {
+          const handler = e => {
+            if (typeof e.data === 'string') {
+              try {
+                const msg = JSON.parse(e.data);
+                if (msg.type === 'ready') {
+                  dc.removeEventListener('message', handler);
+                  resolve();
+                } else if (msg.type === 'resume') {
+                  dc.fileOffset = msg.offset || 0;
+                }
+              } catch(err) {}
+            }
+          };
+          dc.addEventListener('message', handler);
+          // 5秒超时，避免无限等待
+          setTimeout(() => {
+            dc.removeEventListener('message', handler);
+            resolve();
+          }, 5000);
+        });
+        // 使用更新后的 offset
+        const offset = dc.fileOffset || 0;
+        await sendFileDataToReceiver(file, dc, offset);
+        
+        // 等待DataChannel缓冲区清空后再发送file_end消息
+        await new Promise(resolve => {
+          if (dc.bufferedAmount === 0) {
+            resolve();
+          } else {
+            const handler = () => {
+              if (dc.bufferedAmount === 0) {
+                dc.removeEventListener('bufferedamountlow', handler);
+                resolve();
+              }
+            };
+            dc.addEventListener('bufferedamountlow', handler);
+            setTimeout(() => {
+              dc.removeEventListener('bufferedamountlow', handler);
+              resolve();
+            }, 5000);
+          }
+        });
+        
+        // 发送file_end消息，通知接收端当前文件发送完成
+        dc.send(JSON.stringify({ type: 'file_end', index: i }));
+        
+        // 等待接收端确认文件接收完整
+        await new Promise(resolve => {
+          const handler = e => {
+            if (typeof e.data === 'string') {
+              try {
+                const msg = JSON.parse(e.data);
+                if (msg.type === 'file_end_ack' && msg.index === i) {
+                  dc.removeEventListener('message', handler);
+                  console.log(`文件 ${i} 接收端确认完成`);
+                  resolve();
+                }
+              } catch(err) {}
+            }
+          };
+          dc.addEventListener('message', handler);
+          // 30秒超时（目录模式下文件写入可能较慢）
+          setTimeout(() => {
+            dc.removeEventListener('message', handler);
+            console.warn(`文件 ${i} 确认超时，继续发送下一个文件`);
+            resolve();
+          }, 30000);
+        });
+      }
+
+      // 等待DataChannel缓冲区清空后再发送done消息
+      await new Promise(resolve => {
+        if (dc.bufferedAmount === 0) {
+          resolve();
+        } else {
+          const handler = () => {
+            if (dc.bufferedAmount === 0) {
+              dc.removeEventListener('bufferedamountlow', handler);
+              resolve();
+            }
+          };
+          dc.addEventListener('bufferedamountlow', handler);
+          // 5秒超时
+          setTimeout(() => {
+            dc.removeEventListener('bufferedamountlow', handler);
+            resolve();
+          }, 5000);
+        }
+      });
+
+      dc.send(JSON.stringify({ type: 'done' }));
+    }
+
+    async function sendFileDataToReceiver(file, dc, offset) {
+      const total = file.size;
+      let pos = offset;
+      const chunkSize = 64 * 1024;
+      const reader = new FileReader();
+
+      while (pos < total) {
+        // 使用与 bufferedAmountLowThreshold 相同的阈值，确保发送速度与接收速度匹配
+        if (dc.bufferedAmount > dc.bufferedAmountLowThreshold) {
+          await new Promise(resolve => {
+            const handler = () => {
+              dc.removeEventListener('bufferedamountlow', handler);
+              resolve();
+            };
+            dc.addEventListener('bufferedamountlow', handler);
+          });
+        }
+
+        const slice = file.slice(pos, pos + chunkSize);
+        await new Promise((resolve, reject) => {
+          reader.onload = () => {
+            dc.send(reader.result);
+            senderSentBytes += reader.result.byteLength;
+            pos += reader.result.byteLength;
+            resolve();
+          };
+          reader.onerror = reject;
+          reader.readAsArrayBuffer(slice);
+        });
+      }
+    }
+
+    function updateSenderUI() {
+      const now = performance.now();
+      // 计算所有连接的总 bufferedAmount
+      const totalBuffered = senderConnections.reduce((sum, conn) => sum + (conn.dc ? conn.dc.bufferedAmount : 0), 0);
+      const currentEffective = senderSentBytes - totalBuffered;
+      const dt = (now - senderLastSampleTime) / 1000;
+      if (dt >= 1.0) {
+        const delta = currentEffective - senderLastSampleBytes;
+        senderSpeed = delta / dt;
+        senderLastSampleBytes = currentEffective;
+        senderLastSampleTime = now;
+      }
+    }
+
+    // ====== 接收方逻辑 ======
+    let receiverDirHandle = null;
+    let receiverDownloadMode = 'directory'; // 'directory' or 'download'
+    let receiverFiles = [];
+    let receiverTotalBytes = 0;
+    let receiverReceivedBytes = 0;
+    let receiverFileWritable = null;
+    let receiverFileHandle = null;
+    let receiverDownloadData = {}; // 下载模式下存储文件数据，key为文件索引
+    let receiverPC = null;
+    let receiverDC = null;
+    let receiverTimer = null;
+    let receiverLastSampleTime = 0;
+    let receiverLastSampleBytes = 0;
+    let receiverSpeed = 0;
+    let receiverCompleted = false;
+    let receiverResumeKey = '';
+    let receiverIsReceiving = false;
+    let isUserReset = false;
+    let isReceiverResetting = false;
+    let currentCode = '';
+    let pendingSignals = [];
+    let isReceiverReady = false;
+    let receiverCurrentFileIndex = 0;
+    let receiverCurrentFileBytes = 0;
+    let receiverFileProgress = [];
+    let receiverConnectTimeout = null;
+    let receiverMessageQueue = [];
+    let receiverProcessingMessage = false;
+
+    const receiverCodeInput = $('receiver-pickup-code');
+    const receiverFileList = $('receiver-file-list');
+    const receiverStatus = $('receiver-status');
+    const receiverProgress = $('receiver-progress');
+    const receiverConnectBtn = $('receiver-connect-btn');
+    const receiverConnStatus = $('receiverConnStatus');
+    const receiverReceiveTip = $('receiver-receive-tip');
+    const receiverDirBtn = $('receiver-dir-btn');
+    const receiverBox = $('receiver-box');
+    const receiverDirInput = $('receiver-dir-input');
+
+    function initReceiver() {
+      resetReceiver();
+
+      // 检查URL参数中的取件码
+      const params = new URLSearchParams(location.hash.slice(1));
+      const codeFromUrl = params.get('code');
+      if (codeFromUrl && codeFromUrl.length === 6) {
+        receiverCodeInput.value = codeFromUrl;
+        receiverStatus.textContent = '已自动填入取件码';
+      }
+
+      // 检测是否为手机尺寸（宽度小于768px）
+      const isMobile = window.innerWidth < 768 || /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      
+      if (isMobile) {
+        // 手机尺寸自动启用下载模式
+        receiverDownloadMode = 'download';
+        receiverDirBtn.textContent = '✅ 已启用下载模式';
+        receiverDirBtn.style.background = '#059669';
+        receiverReceiveTip.textContent = '将使用浏览器下载模式保存文件';
+        receiverDirBtn.onclick = () => {
+          alert('手机端自动使用浏览器下载模式，文件将自动下载到默认下载目录');
+        };
+      } else {
+        // 桌面端：尝试使用目录选择
+        receiverDirBtn.onclick = async () => {
+          if ('showDirectoryPicker' in window) {
+            try {
+              receiverDirHandle = await window.showDirectoryPicker();
+              receiverDownloadMode = 'directory';
+              receiverDirBtn.textContent = '✅ 目录已选择';
+              receiverDirBtn.style.background = '#059669';
+              receiverReceiveTip.textContent = '目录已选择，等待输入取件码';
+            } catch(e) {}
+          } else {
+            receiverDownloadMode = 'download';
+            receiverDirBtn.textContent = '✅ 已启用下载模式';
+            receiverDirBtn.style.background = '#059669';
+            receiverReceiveTip.textContent = '将使用浏览器下载模式保存文件';
+          }
+        };
+
+        // 备选方案：webkitdirectory（某些浏览器）
+        receiverDirInput.onchange = (e) => {
+          if (e.target.files && e.target.files.length > 0) {
+            receiverDownloadMode = 'download';
+            receiverDirBtn.textContent = '✅ 已启用下载模式';
+            receiverDirBtn.style.background = '#059669';
+            receiverReceiveTip.textContent = '将使用浏览器下载模式保存文件';
+          }
+        };
+      }
+
+      // 使用 onclick 替代 addEventListener，避免重复绑定
+      receiverConnectBtn.onclick = () => {
+        const code = receiverCodeInput.value.trim().toUpperCase();
+        if (code.length !== 6) {
+          receiverStatus.textContent = '请输入有效的6位取件码';
+          receiverConnStatus.textContent = '取件码错误';
+          receiverConnStatus.classList.add('error');
+          setTimeout(() => {
+            receiverConnStatus.className = 'status-badge';
+            receiverConnStatus.textContent = '等待输入';
+          }, 1500);
+          return;
+        }
+        // 下载模式下无需选择目录
+        if (receiverDownloadMode === 'directory' && !receiverDirHandle) {
+          return alert('请先选择保存目录');
+        }
+        currentCode = code;
+        receiverStatus.textContent = '正在匹配...';
+        receiverConnStatus.textContent = '匹配中';
+        // 隐藏连接按钮和选择目录按钮（带动画）
+        receiverConnectBtn.classList.add('btn-hidden');
+        receiverDirBtn.classList.add('btn-hidden');
+        receiverBox.classList.add('hidden');
+        setTimeout(() => {
+          receiverConnectBtn.style.display = 'none';
+          receiverDirBtn.style.display = 'none';
+          receiverBox.style.display = 'none';
+        }, 300);
+        socket.emit('receiver:join', code);
+      };
+    }
+
+    function resetReceiver() {
+      // 通知服务器接收方离开
+      if (currentCode && socket.connected) {
+        socket.emit('receiver:leave', currentCode);
+      }
+      currentCode = '';
+      
+      // 保留完成状态不变
+      // receiverCompleted 保持不变
+      
+      // 重置文件数据
+      receiverFiles = [];
+      receiverTotalBytes = 0;
+      receiverReceivedBytes = 0;
+      receiverDownloadMode = 'directory';
+      receiverDirHandle = null;
+      receiverIsReceiving = false;
+      receiverCurrentFileIndex = 0;
+      receiverCurrentFileBytes = 0;
+      receiverFileProgress = [];
+      receiverSpeed = 0;
+      receiverLastSampleBytes = 0;
+      receiverLastSampleTime = 0;
+      // 重置信号处理相关状态
+      pendingSignals = [];
+      isReceiverReady = false;
+      // 重置消息队列
+      receiverMessageQueue = [];
+      receiverProcessingMessage = false;
+      // 重置下载数据
+      receiverDownloadData = {};
+      // 清除超时
+      if (receiverConnectTimeout) clearTimeout(receiverConnectTimeout);
+      receiverConnectTimeout = null;
+      if (receiverTimer) clearInterval(receiverTimer);
+      receiverTimer = null;
+      // 设置标志，避免onclose显示断开提示并阻止消息处理
+      isUserReset = true;
+      isReceiverResetting = true;
+      if (receiverDC) { try { receiverDC.close(); } catch(e) {} }
+      if (receiverPC) { try { receiverPC.close(); } catch(e) {} }
+      receiverPC = null; receiverDC = null;
+      if (receiverFileWritable) { try { receiverFileWritable.close(); } catch(e) {} }
+      receiverFileWritable = null; receiverFileHandle = null;
+      
+      // 清除文件列表和进度条
+      receiverFileList.innerHTML = '';
+      receiverProgress.style.width = '0%';
+      
+      // 清除状态文字和提示
+      receiverStatus.textContent = '';
+      receiverReceiveTip.textContent = '点击选择保存目录';
+      
+      // 保留网络模式和完成/断开状态显示（不重置receiverConnStatus）
+      receiverCodeInput.value = '';
+      receiverDirBtn.textContent = '选择目录';
+      receiverDirBtn.style.background = '#10b981';
+      receiverConnectBtn.disabled = false;
+      // 显示连接按钮和 receive-box（带动画）
+      receiverConnectBtn.classList.remove('btn-hidden');
+      receiverDirBtn.classList.remove('btn-hidden');
+      receiverBox.classList.remove('hidden');
+      receiverConnectBtn.style.display = '';
+      receiverDirBtn.style.display = '';
+      receiverBox.style.display = '';
+      
+      // 重新绑定连接按钮事件（确保重置后仍可使用）
+      receiverConnectBtn.onclick = () => {
+        // 清除重置标志，允许新连接的消息处理
+        isReceiverResetting = false;
+        
+        const code = receiverCodeInput.value.trim().toUpperCase();
+        if (code.length !== 6) {
+          receiverStatus.textContent = '请输入有效的6位取件码';
+          receiverConnStatus.textContent = '取件码错误';
+          receiverConnStatus.classList.add('error');
+          setTimeout(() => {
+            receiverConnStatus.className = 'status-badge';
+            receiverConnStatus.textContent = '等待输入';
+          }, 1500);
+          return;
+        }
+        // 下载模式下无需选择目录
+        if (receiverDownloadMode === 'directory' && !receiverDirHandle) {
+          return alert('请先选择保存目录');
+        }
+        currentCode = code;
+        receiverStatus.textContent = '正在匹配...';
+        receiverConnStatus.textContent = '匹配中';
+        // 隐藏连接按钮和选择目录按钮（带动画）
+        receiverConnectBtn.classList.add('btn-hidden');
+        receiverDirBtn.classList.add('btn-hidden');
+        receiverBox.classList.add('hidden');
+        setTimeout(() => {
+          receiverConnectBtn.style.display = 'none';
+          receiverDirBtn.style.display = 'none';
+          receiverBox.style.display = 'none';
+        }, 300);
+        socket.emit('receiver:join', code);
+      };
+    }
+
+    socket.on('receiver:joined', info => {
+      console.log('收到 receiver:joined, info:', info);
+      receiverConnStatus.textContent = '已连接';
+      receiverConnStatus.classList.add('connected');
+      receiverStatus.textContent = '正在建立P2P连接...';
+      createReceiverPeer(currentCode);
+      // 添加超时检测，防止卡住
+      receiverConnectTimeout = setTimeout(() => {
+        if (!receiverIsReceiving && receiverFiles.length === 0) {
+          receiverStatus.textContent = '⚠️ 连接超时，请检查网络或重新连接';
+          receiverConnStatus.textContent = '连接超时';
+          receiverConnStatus.classList.remove('connected');
+          receiverConnStatus.classList.add('error');
+        }
+      }, 30000);
+    });
+
+    // 监听发送端断开
+    socket.on('sender:disconnected', () => {
+      receiverStatus.textContent = '⚠️ 发送端已断开连接';
+      receiverConnStatus.textContent = '发送端断开';
+      receiverConnStatus.classList.remove('connected');
+      receiverConnStatus.classList.add('error');
+      receiverIsReceiving = false;
+      // 关闭连接
+      if (receiverDC) { try { receiverDC.close(); } catch(e) {} }
+      if (receiverPC) { try { receiverPC.close(); } catch(e) {} }
+    });
+
+    socket.on('signal', ({ code: sigCode, type, data }) => {
+      // 只处理当前取件码的信号
+      if (sigCode !== currentCode) return;
+      console.log('接收方收到signal:', type, 'isReceiverReady:', isReceiverReady);
+      if (!isReceiverReady) pendingSignals.push({ type, data });
+      else handleSignalRecv(type, data);
+    });
+
+    function handleSignalRecv(type, data) {
+      if (!receiverPC) {
+        console.log('receiverPC 还未创建，信号已加入队列');
+        pendingSignals.push({ type, data });
+        return;
+      }
+      if (type === 'offer') {
+        console.log('处理offer');
+        receiverPC.setRemoteDescription(new RTCSessionDescription(data))
+          .then(() => receiverPC.createAnswer())
+          .then(answer => receiverPC.setLocalDescription(answer))
+          .then(() => socket.emit('signal', { code: currentCode, type: 'answer', data: receiverPC.localDescription, targetId: socket.id }))
+          .catch(err => console.error('处理offer失败:', err));
+      } else if (type === 'candidate') {
+        receiverPC.addIceCandidate(new RTCIceCandidate(data));
+      }
+    }
+
+    function createReceiverPeer(code) {
+      // 清除重置标志，确保新连接的消息处理正常
+      isReceiverResetting = false;
+      const iceServers = useStun ? [{ urls: 'stun:stun.l.google.com:19302' }] : [];
+      receiverPC = new RTCPeerConnection({ iceServers });
+      receiverPC.onicecandidate = e => { if (e.candidate) socket.emit('signal', { code: currentCode, type: 'candidate', data: e.candidate, targetId: socket.id }); };
+      receiverPC.oniceconnectionstatechange = () => {
+        if (receiverPC.iceConnectionState === 'connected' || receiverPC.iceConnectionState === 'completed') {
+          checkNetworkMode(receiverPC, $('senderConnStatus'), receiverConnStatus);
+        }
+      };
+      receiverPC.ondatachannel = event => {
+        receiverDC = event.channel;
+        receiverDC.binaryType = 'arraybuffer';
+        receiverDC.onmessage = e => {
+          receiverMessageQueue.push(e);
+          processReceiverMessageQueue();
+        };
+        receiverDC.onclose = () => {
+          // 用户主动重置时不显示断开提示
+          if (isUserReset) {
+            isUserReset = false;
+            return;
+          }
+          // 已完成的接收保持完成状态，不显示断开提示
+          if (receiverCompleted) {
+            return;
+          }
+          // 传输中断，显示红色状态
+          receiverStatus.textContent = '⚠️ 接收中断';
+          receiverConnStatus.textContent = '接收中断';
+          receiverConnStatus.className = 'status-badge error';
+          receiverConnStatus.style.color = '';
+          receiverConnStatus.style.backgroundColor = '';
+          receiverIsReceiving = false;
+          saveProgress(receiverResumeKey, receiverReceivedBytes);
+        };
+        receiverDC.onopen = () => {
+          // 清除重置标志，确保消息处理正常
+          isReceiverResetting = false;
+          receiverStatus.textContent = '连接已建立，等待数据...';
+        };
+      };
+      // 创建完 RTCPeerConnection 后立即处理待处理的信号
+      isReceiverReady = true;
+      pendingSignals.forEach(({ type, data }) => handleSignalRecv(type, data));
+      pendingSignals = [];
+    }
+
+    // 保存单个文件
+    window.saveFile = function(index) {
+      const fileData = receiverDownloadData[index];
+      if (!fileData || !fileData.length) {
+        alert('文件数据不存在');
+        return false;
+      }
+      const file = receiverFiles[index];
+      if (!file) {
+        alert('文件信息不存在');
+        return false;
+      }
+      
+      // 检查文件数据完整性
+      const totalSize = fileData.reduce((sum, chunk) => sum + chunk.byteLength, 0);
+      if (totalSize !== file.size) {
+        alert(`文件数据不完整！期望: ${formatSize(file.size)}，实际: ${formatSize(totalSize)}`);
+        return false;
+      }
+      
+      // 合并ArrayBuffer数据
+      const blob = new Blob(fileData, { type: 'application/octet-stream' });
+      
+      // 创建下载链接
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = file.name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      // 标记为已保存
+      receiverDownloadData[index].saved = true;
+      updateReceiverFileList();
+      return true;
+    };
+    
+    // 保存所有文件
+    window.saveAllFiles = function() {
+      let savedCount = 0;
+      receiverFiles.forEach((file, index) => {
+        const fileData = receiverDownloadData[index];
+        if (fileData && fileData.length && !fileData.saved) {
+          // 合并ArrayBuffer数据
+          const blob = new Blob(fileData, { type: 'application/octet-stream' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = file.name;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          receiverDownloadData[index].saved = true;
+          savedCount++;
+        }
+      });
+      updateReceiverFileList();
+      if (savedCount > 0) {
+        alert(`已保存 ${savedCount} 个文件`);
+      }
+    };
+    
+    function formatTime(seconds) {
+      if (seconds < 60) return Math.round(seconds) + '秒';
+      if (seconds < 3600) return Math.round(seconds / 60) + '分钟';
+      return Math.round(seconds / 3600) + '小时' + (Math.round((seconds % 3600) / 60)) + '分钟';
+    }
+
+    function updateReceiverFileList() {
+      // 重置期间不更新文件列表
+      if (isReceiverResetting) return;
+      receiverFileList.innerHTML = '';
+      receiverFiles.forEach((file, index) => {
+        const progress = receiverFileProgress[index] || 0;
+        const received = Math.min(file.size, progress);
+        const percent = Math.round((received / file.size) * 100);
+        const isCurrent = index === receiverCurrentFileIndex && receiverIsReceiving;
+        // 改为严格检查文件实际接收进度是否等于文件大小
+        const isDone = progress >= file.size;
+        
+        // 检查是否已保存
+        const isSaved = receiverDownloadData[index] && receiverDownloadData[index].saved;
+        
+        // 下载模式且文件已完成时显示保存按钮
+        let saveButton = '';
+        if (receiverDownloadMode === 'download' && isDone) {
+          saveButton = `
+            <button class="receiver-save-btn" onclick="saveFile(${index})">
+              ${isSaved ? '✓ 已保存' : '保存'}
+            </button>
+          `;
+        }
+        
+        receiverFileList.innerHTML += `
+          <div class="receiver-file-item">
+            <div class="receiver-file-item-header">
+              <div class="name">${isDone ? '✓ ' : isCurrent ? '→ ' : ''}${file.name}</div>
+              <div class="size">${formatSize(file.size)}</div>
+            </div>
+            <div class="receiver-file-item-progress">
+              <div class="receiver-file-item-progress-fill" style="width: ${percent}%"></div>
+            </div>
+            <div class="receiver-file-item-info">
+              <span>${formatSize(received)} / ${formatSize(file.size)}</span>
+              <span>${percent}%</span>
+            </div>
+            ${saveButton}
+          </div>
+        `;
+      });
+      
+      // 添加全部保存按钮（下载模式且有已完成的文件）
+      if (receiverDownloadMode === 'download') {
+        const hasUnsaved = receiverFiles.some((f, i) => {
+          return i < receiverCurrentFileIndex && receiverDownloadData[i] && receiverDownloadData[i].length && !receiverDownloadData[i].saved;
+        });
+        if (hasUnsaved) {
+          receiverFileList.innerHTML += `
+            <div class="receiver-save-all">
+              <button class="receiver-save-all-btn" onclick="saveAllFiles()">
+                📥 全部保存
+              </button>
+            </div>
+          `;
+        }
+      }
+    }
+
+    async function processReceiverMessageQueue() {
+      if (receiverProcessingMessage || isReceiverResetting) return;
+      receiverProcessingMessage = true;
+      while (receiverMessageQueue.length > 0 && !isReceiverResetting) {
+        const e = receiverMessageQueue.shift();
+        try {
+          await doHandleReceiverMessage(e);
+        } catch(err) {
+          console.error('处理消息失败:', err);
+        }
+      }
+      receiverProcessingMessage = false;
+    }
+
+    async function doHandleReceiverMessage(e) {
+      console.log('接收方收到消息');
+      if (typeof e.data === 'string') {
+        try {
+          const msg = JSON.parse(e.data);
+          console.log('消息类型:', msg.type);
+          if (msg.type === 'batch') {
+            // 清除连接超时
+            if (receiverConnectTimeout) clearTimeout(receiverConnectTimeout);
+            receiverFiles = msg.files;
+            receiverTotalBytes = msg.totalSize;
+            receiverReceivedBytes = 0;
+            receiverCompleted = false;
+            receiverResumeKey = 'batch_' + Date.now();
+            receiverCurrentFileIndex = 0;
+            receiverCurrentFileBytes = 0;
+            receiverFileProgress = new Array(receiverFiles.length).fill(0);
+            receiverStatus.textContent = `即将接收 ${receiverFiles.length} 个文件`;
+            receiverReceiveTip.textContent = '文件已获取，准备接收';
+            updateReceiverFileList();
+            if (receiverTimer) clearInterval(receiverTimer);
+            receiverTimer = setInterval(updateReceiverUI, 1000);
+            receiverLastSampleTime = performance.now();
+            receiverLastSampleBytes = 0;
+            receiverSpeed = 0;
+            receiverIsReceiving = true;
+            // 回复batch确认，告诉发送端可以开始发送文件
+            receiverDC.send(JSON.stringify({ type: 'batch_ack' }));
+          } else if (msg.type === 'peer_info') {
+            // 接收端收到发送端返回的IP和内网/外网状态
+            const ip = msg.ip || '未知';
+            const isLan = msg.isLan || false;
+            const networkText = isLan ? '内网传输' : '外网传输';
+            const networkColor = isLan ? '#3b82f6' : '#10b981'; // 内网蓝色，外网绿色
+            receiverConnStatus.textContent = networkText;
+            receiverConnStatus.className = 'status-badge';
+            receiverConnStatus.style.color = networkColor;
+            receiverConnStatus.style.backgroundColor = networkColor + '20';
+          } else if (msg.type === 'file') {
+            const name = msg.name;
+            const size = msg.size;
+            const index = msg.index;
+            
+            // 使用发送端传来的明确索引，不再通过文件名匹配
+            receiverCurrentFileIndex = typeof index === 'number' ? index : receiverFiles.findIndex(f => f.name === name && f.size === size);
+            if (receiverCurrentFileIndex === -1) receiverCurrentFileIndex = 0;
+            receiverResumeKey = name + '_' + size;
+            
+            if (receiverDownloadMode === 'download') {
+              // 下载模式：初始化对应索引的数据存储
+              receiverCurrentFileBytes = 0;
+              receiverDownloadData[receiverCurrentFileIndex] = [];
+              receiverStatus.textContent = `接收文件: ${name}`;
+              updateReceiverFileList();
+              receiverDC.send(JSON.stringify({ type: 'ready' }));
+            } else {
+              // 目录模式：使用 File System Access API
+              // 先关闭上一个文件的写入器
+              if (receiverFileWritable) {
+                try {
+                  await receiverFileWritable.close();
+                } catch(e) {}
+                receiverFileWritable = null;
+              }
+              let fileHandle;
+              let existingSize = 0;
+              try {
+                fileHandle = await receiverDirHandle.getFileHandle(name, { create: true });
+                const file = await fileHandle.getFile();
+                existingSize = file.size;
+              } catch(e) {
+                fileHandle = await receiverDirHandle.getFileHandle(name, { create: true });
+              }
+              receiverCurrentFileBytes = existingSize;
+              if (existingSize > 0) {
+                receiverReceivedBytes += existingSize;
+                receiverFileProgress[receiverCurrentFileIndex] = existingSize;
+                receiverDC.send(JSON.stringify({ type: 'resume', offset: existingSize }));
+              }
+              receiverFileHandle = fileHandle;
+              receiverFileWritable = await fileHandle.createWritable({ keepExistingData: true });
+              updateReceiverFileList();
+              receiverStatus.textContent = `接收文件: ${name}`;
+              receiverDC.send(JSON.stringify({ type: 'ready' }));
+            }
+          } else if (msg.type === 'file_end') {
+            // 收到file_end消息，验证当前文件是否完整接收
+            const fileIndex = msg.index;
+            const file = receiverFiles[fileIndex];
+            const received = receiverFileProgress[fileIndex] || 0;
+            const isComplete = received >= file.size;
+            
+            // 目录模式下关闭当前文件写入器
+            if (receiverDownloadMode !== 'download' && receiverFileWritable) {
+              try {
+                await receiverFileWritable.close();
+              } catch(e) {}
+              receiverFileWritable = null;
+            }
+            
+            // 发送确认消息给发送端
+            receiverDC.send(JSON.stringify({ type: 'file_end_ack', index: fileIndex }));
+            console.log(`文件 ${fileIndex} 确认完成，完整: ${isComplete}`);
+          } else if (msg.type === 'done') {
+            // 收到done消息后，先等待一小段时间确保所有数据都处理完毕
+            setTimeout(() => {
+              // 检查所有文件是否完整接收
+              let allComplete = true;
+              let totalReceived = 0;
+              let totalExpected = 0;
+              
+              receiverFiles.forEach((file, index) => {
+                const received = receiverFileProgress[index] || 0;
+                totalReceived += received;
+                totalExpected += file.size;
+                if (received < file.size) {
+                  allComplete = false;
+                }
+              });
+              
+              receiverCompleted = allComplete;
+              receiverIsReceiving = false;
+              
+              // 不要直接设置receiverCurrentFileIndex为文件总数
+              // 而是让每个文件根据实际进度显示状态
+              
+              if (receiverDownloadMode === 'download') {
+                // 下载模式：单个文件自动保存，多个文件手动保存
+                if (receiverFiles.length === 1 && allComplete) {
+                  // 单个文件且完整接收，自动触发下载
+                  receiverStatus.textContent = '✅ 接收完成！正在自动保存...';
+                  setTimeout(() => {
+                    if (saveFile(0)) {
+                      receiverStatus.textContent = '✅ 接收完成！文件已保存';
+                    } else {
+                      receiverStatus.textContent = '✅ 接收完成！请点击保存按钮';
+                    }
+                  }, 500);
+                } else if (allComplete) {
+                  // 多个文件，等待用户点击保存按钮
+                  receiverStatus.textContent = '✅ 接收完成！点击下方按钮保存文件';
+                } else {
+                  // 文件不完整
+                  receiverStatus.textContent = `⚠️ 文件接收不完整 (${Math.round((totalReceived / totalExpected) * 100)}%)`;
+                }
+              } else {
+                // 目录模式：关闭文件写入器
+                if (receiverFileWritable && typeof receiverFileWritable.close === 'function') {
+                  receiverFileWritable.close().catch(err => console.error('关闭文件失败', err));
+                }
+                receiverFileWritable = null;
+              }
+              
+              clearInterval(receiverTimer);
+              if (receiverDownloadMode !== 'download' && allComplete) {
+                receiverStatus.textContent = '✅ 接收完成！文件已保存到本地';
+              }
+              receiverReceiveTip.textContent = '接收完成';
+              receiverProgress.style.width = allComplete ? '100%' : (Math.round((totalReceived / totalExpected) * 100) + '%');
+              receiverConnStatus.textContent = allComplete ? '接收完成' : '接收中断';
+              receiverConnStatus.className = allComplete ? 'status-badge online' : 'status-badge error';
+              clearProgress(receiverResumeKey);
+              updateReceiverFileList();
+              // 只有所有文件都完整接收时才通知发送端
+              if (allComplete && receiverDC && receiverDC.readyState === 'open') {
+                receiverDC.send(JSON.stringify({ type: 'done' }));
+              }
+            }, 3000); // 等待3秒确保所有数据都处理完毕
+          }
+        } catch(err) { console.warn('消息解析失败', err); }
+        return;
+      }
+
+      if (e.data instanceof ArrayBuffer) {
+        if (!receiverFileWritable && receiverDownloadMode !== 'download') {
+          console.warn('文件写入器未准备好，数据暂存');
+          return;
+        }
+        try {
+          if (receiverDownloadMode === 'download') {
+            // 下载模式：按文件索引累积数据到数组
+            if (!receiverDownloadData[receiverCurrentFileIndex]) {
+              receiverDownloadData[receiverCurrentFileIndex] = [];
+            }
+            receiverDownloadData[receiverCurrentFileIndex].push(e.data);
+          } else {
+            // 目录模式：写入文件
+            await receiverFileWritable.write(e.data);
+          }
+          receiverReceivedBytes += e.data.byteLength;
+          receiverCurrentFileBytes += e.data.byteLength;
+          receiverFileProgress[receiverCurrentFileIndex] = receiverCurrentFileBytes;
+          saveProgress(receiverResumeKey, receiverReceivedBytes);
+          // 确保使用所有文件的总大小计算进度
+          const totalPercent = Math.min(100, (receiverReceivedBytes / receiverTotalBytes) * 100);
+          receiverProgress.style.width = totalPercent + '%';
+          updateReceiverFileList();
+          // 计算剩余时间
+          const remainingBytes = receiverTotalBytes - receiverReceivedBytes;
+          const remainingTime = receiverSpeed > 0 ? formatTime(remainingBytes / receiverSpeed) : '--';
+          const speedText = receiverSpeed > 0 ? formatSize(receiverSpeed) + '/s' : '--';
+          // 显示当前文件和总进度
+          const currentFile = receiverFiles[receiverCurrentFileIndex];
+          const currentFilePercent = currentFile ? Math.round((receiverCurrentFileBytes / currentFile.size) * 100) : 0;
+          receiverStatus.textContent = `接收中 ${Math.round(totalPercent)}% (${formatSize(receiverReceivedBytes)} / ${formatSize(receiverTotalBytes)}) | 当前文件: ${currentFilePercent}% | 速度: ${speedText} | 剩余: ${remainingTime}`;
+        } catch (err) {
+          console.error('写入失败', err);
+          receiverStatus.textContent = '写入失败: '+err.message;
+        }
+      }
+    }
+
+    // 下载模式下触发文件下载
+    function downloadCurrentFile() {
+      if (receiverDownloadData.length === 0) return;
+      // 合并所有 ArrayBuffer 为一个 Blob
+      const blob = new Blob(receiverDownloadData);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = receiverFiles[receiverCurrentFileIndex]?.name || 'download.bin';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      receiverDownloadData = [];
+    }
+
+    function updateReceiverUI() {
+      const now = performance.now();
+      const dt = (now - receiverLastSampleTime) / 1000;
+      if (dt >= 1.0) {
+        const delta = receiverReceivedBytes - receiverLastSampleBytes;
+        receiverSpeed = delta / dt;
+        receiverLastSampleBytes = receiverReceivedBytes;
+        receiverLastSampleTime = now;
+        // 更新状态显示中的网速和剩余时间
+        if (receiverIsReceiving && receiverTotalBytes > 0) {
+          const totalPercent = Math.min(100, (receiverReceivedBytes / receiverTotalBytes) * 100);
+          const remainingBytes = receiverTotalBytes - receiverReceivedBytes;
+          const remainingTime = receiverSpeed > 0 ? formatTime(remainingBytes / receiverSpeed) : '--';
+          const speedText = receiverSpeed > 0 ? formatSize(receiverSpeed) + '/s' : '--';
+          // 显示当前文件和总进度
+          const currentFile = receiverFiles[receiverCurrentFileIndex];
+          const currentFilePercent = currentFile ? Math.round((receiverCurrentFileBytes / currentFile.size) * 100) : 0;
+          receiverStatus.textContent = `接收中 ${Math.round(totalPercent)}% (${formatSize(receiverReceivedBytes)} / ${formatSize(receiverTotalBytes)}) | 当前文件: ${currentFilePercent}% | 速度: ${speedText} | 剩余: ${remainingTime}`;
+          // 发送进度信息给发送端
+          if (receiverDC && receiverDC.readyState === 'open') {
+            receiverDC.send(JSON.stringify({
+              type: 'progress',
+              percent: totalPercent
+            }));
+          }
+        }
+      }
+    }
+
+    socket.on('error', msg => alert(msg));
+
+    // 页面初始化
+    checkUrlParams();
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "p2p-file-transfer",
+  "version": "1.0.0",
+  "description": "WebRTC P2P文件传输，服务器仅信令转发",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.22.2",
+    "socket.io": "^4.8.3"
+  }
+}
